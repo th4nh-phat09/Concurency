@@ -1,6 +1,6 @@
 # Java Concurrency Learning Project
 
-Dự án học Java Concurrency từ zero theo lộ trình trong [JAVA_CONCURRENCY_ROADMAP.md](JAVA_CONCURRENCY_ROADMAP.md).
+Dự án học Java Concurrency từ zero theo lộ trình trong [A.RoadMap.md](A.RoadMap.md) (roadmap chuẩn, chia theo Phase). Kiến thức ngoài scope (Distributed Concurrency, System Design) xem [KIEN_THUC_CAN_HOC.md](KIEN_THUC_CAN_HOC.md).
 
 ## Người học
 
@@ -15,149 +15,168 @@ Dự án học Java Concurrency từ zero theo lộ trình trong [JAVA_CONCURREN
 3. **Code phải chạy được**: Mỗi bài là 1 file `.java` standalone, có `main`, in output rõ ràng ra console.
 4. **Output có giải thích**: In ra console kèm giải thích (ví dụ: `System.out.println("Ket qua = " + balance + " (dung phai la 2000000)");`).
 5. **Mỗi bài giải 1 câu hỏi cụ thể** — không nhồi nhiều khái niệm vào 1 bài.
-6. **Cấu trúc file**: Đặt mỗi bài ở root project hoặc thư mục `src/` tùy thỏa thuận. Tên file đúng theo roadmap (`Bai1_ThreadBasic.java`, `Bai2_RaceCondition.java`, ...).
+6. **Cấu trúc file**: Mỗi Phase có 1 folder riêng `PhaseNN_TenPhase/` (vd `Phase05_Synchronization/`). Tên file giữ nguyên style cũ (`Bai3_Synchronized.java`, `BaiA2_SetInternals.java`...) — file mới thuộc Phase nào thì tạo trong folder Phase đó.
+
+## Cấu trúc thư mục hiện tại
+
+```
+Phase00_ComputerFoundation/     — Computer/JVM foundation, heap/stack
+Phase01_JavaThread/             — Thread cơ bản, start/run, lifecycle
+Phase03_SharedMemory/           — Shared state, critical section
+Phase04_ConcurrencyProblems/    — Race Condition, Data Race vs Race Condition
+Phase05_Synchronization/        — synchronized
+Phase07_LivenessProblems/       — Deadlock
+Phase08_JavaMemoryModel/        — Memory Visibility, volatile
+Phase09_LockFreeProgramming/    — AtomicInteger, CAS, Atomic family
+Phase9B_CollectionsFoundation/  — ArrayList/LinkedList/Iterator/equals-hashCode/Comparable (non-concurrent, nền cho Phase 10)
+Phase10_ConcurrentCollections/  — Iterator race, HashMap race
+Phase11_ThreadConfinement/      — Thread Confinement, ThreadLocal
+```
+
+Phase chưa có folder (chưa học tới): Phase 02, 06, 12–19 — xem [A.RoadMap.md](A.RoadMap.md) để biết nội dung, tạo folder khi bắt đầu học.
 
 ## Quy trình học
 
-1. Người dùng nói: "Tạo Bài N" → tạo file, giải thích từng đoạn, hướng dẫn cách chạy.
-2. Chạy thử, đọc output, hiểu rồi mới qua bài tiếp theo.
-3. Có thắc mắc thì hỏi ngay tại bài đó — KHÔNG bỏ qua kiến thức nền.
+1. Người dùng nói: "Tạo Phase N.x" (hoặc gọi theo tên cũ "Bài N") → tạo file trong đúng folder Phase, giải thích từng đoạn, hướng dẫn cách chạy.
+2. Chạy thử, đọc output, hiểu rồi mới qua mục tiếp theo.
+3. Có thắc mắc thì hỏi ngay tại chỗ đó — KHÔNG bỏ qua kiến thức nền.
 
 ## Khi giải thích khái niệm mới
 
 - **Trước khi code**: giải thích khái niệm bằng ví dụ đời thường (tủ lạnh, ATM, hàng người xếp...) trước khi vào syntax Java.
-- **Sau khi code**: chỉ ra mapping về codebase game server thực tế của user (roadmap đã ghi sẵn các ví dụ).
+- **Sau khi code**: chỉ ra mapping về codebase game server thực tế của user (`fishshooting-extension-4`, `BanCaServer.java`).
 - **Trade-off**: luôn nói rõ ưu/nhược của mỗi tool (synchronized chậm hơn AtomicInteger, ReentrantLock phức tạp hơn synchronized nhưng linh hoạt hơn...).
+- **KHÔNG nhảy cóc/thiếu khung tổng quan**: LUÔN đi "X là gì → họ/family tổng quan → đi sâu chi tiết". User rất nhạy với việc bị phang thẳng internals trước khi đặt khung cảnh.
 
 ## Môi trường
 
 - OS: Windows 11
 - Shell: Bash (Unix syntax) — dùng forward slash trong path
-- Java JDK 11 đã cài (`javac` + `java` chạy được)
+- Java JDK 11 đã cài (`javac` + `java` chạy được). JDK 21 cần riêng khi học Phase Virtual Threads.
 
 ## Cách chạy file Java
 
+**Cách ưu tiên (single-file mode, Java 11+) — KHÔNG tạo `.class`:**
 ```bash
-javac BaiN_Ten.java   # bien dich -> tao file .class
-java BaiN_Ten         # chay (KHONG co duoi .java)
+java Phase05_Synchronization/Bai3_Synchronized.java
 ```
 
-⚠️ Nếu chạy `java BaiN_Ten.java` (có `.java`) sẽ lỗi `class found on application class path` khi đã có `.class` cũ. Luôn dùng `javac` rồi `java <ten-class>`.
+Cách cổ điển (tạo `.class`, dùng khi cần — vd reflection `--add-opens`):
+```bash
+cd Phase05_Synchronization
+javac Bai3_Synchronized.java   # bien dich -> tao file .class
+java Bai3_Synchronized         # chay (KHONG co duoi .java)
+```
+
+⚠️ **ĐỪNG TRỘN 2 cách**: nếu đã `javac` ra `.class` cũ rồi sửa `.java` mà chạy `java X` (không `.java`) → chạy nhằm `.class` CŨ → lú. Ưu tiên xài `java X.java` thuần, không để rác `.class`.
 
 ---
 
-## 📊 Tiến độ học
+## 📊 Tiến độ học (map theo Phase của A.RoadMap.md)
 
-### ✅ Phần 1: Hiểu vấn đề — HOÀN THÀNH
-- ✅ **Bài 1**: Thread cơ bản — `Bai1_ThreadBasic.java`
-  - Hiểu: `Runnable` (task), `new Thread(task, "ten")`, `.start()` vs `.run()`, `.join()`
-  - Insight: thứ tự thread non-deterministic, OS quyết định
-  - Insight: main thread mặc định có sẵn, chỉ tạo thêm khi `.start()`
-  - Insight: framework (Spring, SmartFox) tự tạo nhiều thread ngầm
-- ✅ **Bài 2**: Race Condition — `Bai2_RaceCondition.java`
-  - Demo `balance++` 1 triệu lần × 2 thread → kết quả < 2 triệu
-  - Hiểu: `++` là 3 bước (read → add → write), không atomic
-  - Insight: có lần ra "đúng" 2,000,000 → race condition cực nguy hiểm vì test pass không nghĩa code đúng
-- ✅ **Bài 3**: synchronized — `Bai3_Synchronized.java`
-  - `synchronized (lock) { ... }` = khóa cửa, 1 thread vào
-  - Hiểu: lockObject là gì, vì sao cần (cho phép nhiều khóa song song)
-  - Cùng lock → block lẫn nhau. Khác lock → KHÔNG block (bug fresher hay mắc)
-  - Trade-off: synchronized chậm hơn ~10x, khóa càng nhỏ càng tốt
+### ✅ Phase 0-1: Computer Foundation + Thread — HOÀN THÀNH
+- **Thread cơ bản** — `Phase01_JavaThread/Bai1_ThreadBasic.java`
+  - `Runnable` (task), `new Thread(task, "ten")`, `.start()` vs `.run()`, `.join()`
+  - Insight: thứ tự thread non-deterministic, OS quyết định. Main thread mặc định có sẵn, chỉ tạo thêm khi `.start()`. Framework (Spring, SmartFox) tự tạo nhiều thread ngầm.
+  - `Bai1b_StartVsRun.java`: demo riêng phân biệt `.start()` vs `.run()` bằng cách in tên thread chạy task.
 
-### ✅ Phần 2: Đào sâu cơ chế — HOÀN THÀNH
-- ✅ **Bài 4**: Shared State & Critical Section — `Bai4_SharedState.java`
+### ✅ Phase 3: Shared Memory — HOÀN THÀNH
+- **Shared State & Critical Section** — `Phase03_SharedMemory/Bai4_SharedState.java`
   - Stack (riêng từng thread, local var) vs Heap (chung, static/instance field, object `new`)
   - Local var → an toàn 100%, không cần lock. Static/instance field → shared, cần đồng bộ
   - Static field = 1 cái duy nhất / class. Instance field = 1 cái / object (race nếu nhiều thread cùng giữ 1 ref)
-  - User tự thử fix bằng `synchronized(sharedCounter)` → tui phải giải thích bug **autoboxing primitive** (lock object thay đổi mỗi lần). Phải dùng `static final Object lock = new Object()` riêng.
-  - Insight benchmark: V2 (synchronized) chạy NHANH hơn V1 (local var) → bẫy benchmark vì JIT warmup + thread creation overhead (1000 thread) dominates. Lock có chậm hay không phụ thuộc CONTENTION, không phải bản chất `synchronized`.
-- ✅ **Bài 5**: Deadlock — `Bai5_Deadlock.java`
+  - User tự thử fix bằng `synchronized(sharedCounter)` → bug **autoboxing primitive** (lock object thay đổi mỗi lần). Phải dùng `static final Object lock = new Object()` riêng.
+  - Insight benchmark: bản synchronized chạy NHANH hơn bản local var → bẫy benchmark vì JIT warmup + thread creation overhead (1000 thread) dominates. Lock chậm hay không phụ thuộc CONTENTION, không phải bản chất `synchronized`.
+
+### ✅ Phase 4: Concurrency Problems — HOÀN THÀNH
+- **Race Condition** — `Phase04_ConcurrencyProblems/Bai2_RaceCondition.java`
+  - Demo `balance++` 1 triệu lần × 2 thread → kết quả < 2 triệu
+  - `++` là 3 bước (read → add → write), không atomic
+  - Insight: có lần ra "đúng" 2,000,000 → race condition cực nguy hiểm vì test pass không nghĩa code đúng
+- **Data Race vs Race Condition** — `BaiB2_DataRace_vs_RaceCondition_GhiChu.md` (2 khái niệm hay nhầm)
+
+### ✅ Phase 5: Synchronization — phần lớn HOÀN THÀNH
+- **synchronized** — `Phase05_Synchronization/Bai3_Synchronized.java`
+  - `synchronized (lock) { ... }` = khóa cửa, 1 thread vào
+  - lockObject là gì, vì sao cần (cho phép nhiều khóa song song)
+  - Cùng lock → block lẫn nhau. Khác lock → KHÔNG block (bug fresher hay mắc)
+  - Trade-off: synchronized chậm hơn ~10x, khóa càng nhỏ càng tốt
+- ⏭️ **CÒN THIẾU trong Phase 5**: Object Monitor, Monitor Lock, Intrinsic Lock, Reentrancy, `wait()`/`notify()`/`notifyAll()` — chưa học, cần bổ sung trước khi coi Phase 5 xong hẳn.
+
+### ✅ Phase 7: Liveness Problems — HOÀN THÀNH (phần Deadlock)
+- **Deadlock** — `Phase07_LivenessProblems/Bai5_Deadlock.java`
   - Demo chuyển tiền 2 tài khoản: T1 (A→B) lock A xong đợi B, T2 (B→A) lock B xong đợi A → kẹt vĩnh viễn
-  - 4 điều kiện Coffman: Mutual Exclusion + Hold-and-Wait + No Preemption + Circular Wait. Đủ 4 mới deadlock, phá 1 trong 4 = không deadlock
+  - 4 điều kiện Coffman: Mutual Exclusion + Hold-and-Wait + No Preemption + Circular Wait. Đủ 4 mới deadlock, phá 1 = không deadlock
   - Fix: **Lock Ordering** — luôn khóa theo cùng thứ tự (vd: id nhỏ trước) → phá Circular Wait
-  - Khái niệm **Daemon thread**: JVM chỉ thoát khi mọi non-daemon chết. Set daemon trong demo deadlock để JVM thoát được không treo terminal. ⚠️ Phải `setDaemon(true)` TRƯỚC `.start()`
-  - Phân biệt: Deadlock vs Livelock vs Starvation
+  - **Daemon thread**: JVM chỉ thoát khi mọi non-daemon chết. ⚠️ Phải `setDaemon(true)` TRƯỚC `.start()`
+  - Phân biệt: Deadlock vs Livelock vs Starvation (chỉ mention, chưa demo riêng)
   - Detect production: `jstack <pid>` in ra "Found 1 deadlock"
-  - Cách fix khác sẽ học Bài 9 (`tryLock` với timeout — phá Hold-and-Wait)
-- ✅ **Bài 6**: Memory Visibility — `Bai6_MemoryVisibility.java`
+  - Fix khác (tryLock timeout, phá Hold-and-Wait) học ở Phase 6 (ReentrantLock)
+
+### ✅ Phase 8: Java Memory Model — phần lớn HOÀN THÀNH
+- **Memory Visibility** — `Phase08_JavaMemoryModel/Bai6_MemoryVisibility.java`
   - Demo: worker chạy `while(!stop)`, main set `stop = true` sau 2s → worker KHÔNG bao giờ thoát
-  - 2 thủ phạm:
-    1. **CPU cache**: mỗi core cache riêng, thread A ghi vào cache core của A, B đọc cache core của B → không thấy
-    2. **JIT hoist**: JIT thấy `stop` không đổi trong loop → cache vào register → đọc 1 lần dùng vĩnh viễn
-  - Khái niệm **happens-before**: cần synchronized/volatile/Atomic/Lock/Thread.join để 2 thread "thấy" nhau
+  - 2 thủ phạm: CPU cache (mỗi core cache riêng) + JIT hoist (cache biến vào register)
+  - **happens-before**: cần synchronized/volatile/Atomic/Lock/Thread.join để 2 thread "thấy" nhau
   - Liên hệ Node.js: single-thread → không bao giờ gặp visibility bug
-- ✅ **Bài 7**: volatile — `Bai7_Volatile.java`
-  - Demo 1: thêm `volatile boolean stop` → worker thoát ngay (fix bug Bài 6)
-  - Demo 2: `volatile int counter; counter++` × 2 thread × 1M → VẪN race, mất ~30-60% update
-  - **Bài học cốt lõi**: phân biệt **Visibility** (volatile fix) vs **Atomicity** (volatile KHÔNG fix)
-  - Khi nào dùng volatile: flag boolean, reference swap nguyên cục, single-write multi-read
-  - Khi nào KHÔNG đủ: `++`, `--`, check-then-set → phải Atomic hoặc synchronized
+- **volatile** — `Phase08_JavaMemoryModel/Bai7_Volatile.java`
+  - `volatile boolean stop` → worker thoát ngay (fix bug bài Visibility)
+  - `volatile int counter; counter++` × 2 thread × 1M → VẪN race, mất ~30-60% update
+  - Phân biệt **Visibility** (volatile fix) vs **Atomicity** (volatile KHÔNG fix)
+  - Dùng khi: flag boolean, reference swap nguyên cục, single-write multi-read. KHÔNG đủ: `++`, `--`, check-then-set
   - Codebase mapping: `volatile boolean running` để báo dừng game loop
+- ⏭️ **CÒN THIẾU**: Instruction Reordering, Memory Barrier riêng (chỉ chạm sơ qua qua JIT hoist).
 
-### 🟡 Phần 3: Tools tốt hơn synchronized — ĐANG HỌC
-- ✅ **Bài 8**: AtomicInteger & CAS — `Bai8_AtomicInteger.java`
-  - Demo 4-way: `int` thường (race), `synchronized` (đúng-chậm), `AtomicInteger.incrementAndGet()` (đúng-nhanh ~5-10x), `compareAndSet` flag transition.
-  - Demo gen unique ID bằng `getAndIncrement()` qua 5 thread × 3 ID.
-  - **Bài học cốt lõi**: tất cả method Atomic (`incrementAndGet`, `addAndGet`, ...) đều xài CAS retry loop dưới capo → **đều atomic**, không phải chỉ `compareAndSet` mới safe.
-  - **Mẹo nhớ tên**: vị trí `get` quyết định trả CŨ/MỚI. `getAndX` = trả CŨ, `XAndGet` = trả MỚI. (giống `x++` vs `++x`)
-  - **Mở rộng `AtomicReference`**: atomic cái REFERENCE, KHÔNG atomic NỘI DUNG → object phải **immutable** (`final` fields, no setter). Update = tạo object mới + CAS swap reference. `updateAndGet(lambda)` viết retry loop hộ.
-  - **Giới hạn Atomic**: chỉ làm với 1 biến/object. Multi-variable hoặc nhiều object riêng biệt (vd chuyển tiền A→B) → cần synchronized/Lock.
-  - **Bẫy ABA** (mention only): với immutable hiếm gây bug; linked list lock-free → dùng `AtomicStampedReference`.
-  - **`Collections.synchronizedList`**: bọc `ArrayList` thread-safe bằng cách synchronized mọi method. Đơn giản, an toàn nhưng không bảo vệ compound op (vd `contains`-then-`add`). Nền cho Phần Phụ A.
-- ⏭️ Bài 9: ReentrantLock — **DỜI lại sau Phần Phụ A** (user xác nhận muốn fundamentals trước)
+### ✅ Phase 9: Lock-Free Programming — HOÀN THÀNH
+- **AtomicInteger & CAS** — `Phase09_LockFreeProgramming/Bai8_AtomicInteger.java`
+  - Demo 4-way: `int` thường (race), `synchronized` (đúng-chậm), `AtomicInteger.incrementAndGet()` (đúng-nhanh ~5-10x), `compareAndSet` flag transition
+  - Gen unique ID bằng `getAndIncrement()` qua 5 thread × 3 ID
+  - Tất cả method Atomic (`incrementAndGet`, `addAndGet`...) đều xài CAS retry loop dưới capo → **đều atomic**
+  - Mẹo nhớ tên: `getAndX` = trả CŨ, `XAndGet` = trả MỚI (giống `x++` vs `++x`)
+  - `AtomicReference` — `Bai8B_AtomicFamily.java`: atomic cái REFERENCE, KHÔNG atomic NỘI DUNG → object phải **immutable**. `updateAndGet(lambda)` viết retry loop hộ.
+  - Giới hạn Atomic: chỉ 1 biến/object. Multi-variable (vd chuyển tiền A→B) → cần synchronized/Lock
+  - Bẫy ABA (mention): `AtomicStampedReference` cho linked list lock-free
+  - `Collections.synchronizedList`: bọc `ArrayList` thread-safe, KHÔNG bảo vệ compound op (vd `contains`-then-`add`)
 
-### 🟡 Phần Phụ A — Java Collections & Heap Internals — ĐANG HỌC
-User đã yêu cầu chèn Phần Phụ A giữa Bài 8 và Bài 9 vì khi gặp `synchronizedList` ở Bài 8 nhận ra mơ hồ về ArrayList resize + heap layout. Tinh thần "học cho tới nơi tới chốn" → cover toàn bộ Collections (List + Set + Map). User skip Stream API và Queue/Deque cho Phần Phụ A — sẽ học sau.
+### ✅ Phase 9B: Collections Foundation (Non-Concurrent) — HOÀN THÀNH
+Phase bổ sung (không có gốc trong A.RoadMap ban đầu, thêm vào vì cần nền trước Phase 10). Toàn bộ nội dung trong `Phase9B_CollectionsFoundation/`.
+- **ArrayList mổ bụng** — `BaiA1_1_ArrayList.java`: `Object[] elementData` + `size` + `modCount`, resize ×1.5 (`Arrays.copyOf`), capacity nhảy 10→15→22→33→49..., Big-O get O(1)/add cuối O(1) amortized/add(0,x) O(n) ⚠️
+- **LinkedList** — `BaiA1_2_LinkedList.java`: doubly-linked node, Big-O get O(n)/addFirst-Last O(1), cache CPU tệ hơn ArrayList ~3-10x. Joshua Bloch: "Don't use LinkedList. Just don't."
+- **Iterator + CME + Race ArrayList** — trong `Phase10_ConcurrentCollections/BaiA1_3_4_IteratorRace.java`: for-each = syntactic sugar cho Iterator, CME cơ chế `modCount` vs `expectedModCount` (fail-fast), fix bằng `Iterator.remove()`/`removeIf()`/copy list. Race ArrayList → fix `Collections.synchronizedList` (không bảo vệ compound op) vs `CopyOnWriteArrayList`.
+- **equals/hashCode + Comparable/Comparator** — `BaiA2_SetInternals.java`, `BaiA3_Comparable_Comparator_GhiChu.md`: hợp đồng `a.equals(b)` → bắt buộc `a.hashCode()==b.hashCode()`. Quên override → HashSet trùng lặp ngầm. `Comparable` = natural order, `Comparator` = tùy biến từ ngoài.
+- **HashMap mổ bụng** — `Phase10_ConcurrentCollections/BaiA2_Map_HashMap_GhiChu.md`: mảng hộc `Node[]` mặc định 16, hash = `hashCode^(>>>16) & (n-1)`, collision → linked list, Java 8+ treeify khi >8, load factor 0.75 → resize ×2 rehash. Race → Java 7 vòng lặp vô hạn, Java 8+ mất data.
+- ⏸️ **HỌC SAU (không critical path)**: LinkedHashMap/Set chi tiết (LRU cache), TreeMap navigation, Stream API.
 
-#### ✅ A.0: Heap, Stack, Object Layout & Reference (chat-only, done 2026-04-28)
-- Stack riêng mỗi thread, Heap chung mọi thread → race chỉ xảy ra trên heap
-- Object trên heap = HEADER (mark word + class pointer, ~12-16 byte) + FIELDS
-- Reference = 8 byte pointer (trên 64-bit JVM)
-- Primitive vs Reference: int 4 byte trực tiếp, Integer là reference
-- Autoboxing recap (bug Bài 4: `synchronized(primitive)` tạo Integer mới mỗi lần)
-- **Pass-by-value LUÔN** (kể cả object) — user request đào sâu, đã trace step-by-step 3 ví dụ:
-  - Primitive: `tang(int n)` không đổi `x` gọi
-  - Object sửa nội dung: `p.name = "Bob"` → biến gọi THẤY thay đổi (cùng trỏ object)
-  - Object reassign: `p = new Player()` → KHÔNG đổi biến gọi (chỉ bản copy địa chỉ)
-- GC brief, liên hệ V8 Node.js
+### 🟡 Phase 10: Concurrent Collections — MỚI CHẠM
+- Đã có: Iterator race + HashMap race (`ConcurrentModificationException`, `HashMap` mất data đa thread, so sánh `ConcurrentHashMap` chạy đúng)
+- ⏭️ **CÒN THIẾU**: ConcurrentHashMap cơ chế (bucket-level lock), CopyOnWriteArrayList, BlockingQueue chưa học riêng — nằm trong roadmap Phase 10/12.
 
-#### ✅ A.1: List family
-- **A.1.0** (chat-only): Collections Framework tổng quan — Iterable → Collection → List/Set/Queue, Map riêng. Interface vs Class (hợp đồng vs cách thực thi). User REQUEST step-back vì tui nhảy thẳng vào ArrayList trước khi đặt khung cảnh.
-- ✅ **A.1.1**: ArrayList mổ bụng — `BaiA1_1_ArrayList.java`
-  - ArrayList = `Object[] elementData` + `size` + `modCount`
-  - size vs capacity (mặc định 10, lazy init Java 8+)
-  - Resize: `oldCap + (oldCap >> 1)` = ×1.5, dùng `Arrays.copyOf`
-  - Capacity nhảy: 10 → 15 → 22 → 33 → 49 → 73 → 109 → ...
-  - Big-O: get O(1), add cuối O(1) amortized, add(0,x) O(n) ⚠️
-  - Demo capacity tracker bằng reflection
-  - Demo bẫy add(0,x) × 100k vs add cuối → chậm hơn 500-1000x
-- ✅ **A.1.2**: LinkedList — `BaiA1_2_LinkedList.java`
-  - Doubly-linked node (item + prev + next), pointer first/last
-  - Big-O: get O(n), addFirst/Last O(1)
-  - Cache CPU TỆ vì node rải rác heap → ArrayList iterate nhanh hơn ~3-10x
-  - 3 benchmark: addFirst (LinkedList thắng), get random (ArrayList thắng), iterate (ArrayList thắng)
-  - Joshua Bloch: "Don't use LinkedList. Just don't." → 90% case dùng ArrayList, cần deque dùng ArrayDeque
-- ✅ **A.1.3 + A.1.4**: Iterator + CME + Race ArrayList — `BaiA1_3_4_IteratorRace.java`
-  - For-each = syntactic sugar cho Iterator (hasNext/next/remove)
-  - **CME** = bug single-thread khi sửa list trong for-each. Cơ chế: `modCount` (list) vs `expectedModCount` (iterator). Fail-fast.
-  - 3 cách fix: `Iterator.remove()`, `removeIf(lambda)` (Java 8+), copy list
-  - Race ArrayList: 4 thread × 10k add → triệu chứng KHÔNG deterministic (size sai, ô null, exception)
-  - Fix: `Collections.synchronizedList` (đơn giản, lock toàn list, KHÔNG bảo vệ compound op) vs `CopyOnWriteArrayList` (read lock-free, write rất tốn vì copy mảng)
-  - Compound op vẫn race → phải lock external `synchronized(list) { ... }`
+### ✅ Phase 11: Thread Confinement — HOÀN THÀNH
+- `Phase11_ThreadConfinement/BaiB1_ThreadConfinement.java`
+  - Giam data cho ĐÚNG 1 thread đụng → phá điều kiện "≥2 thread" của race → KHỎI cần lock
+  - 3 kiểu: **ad-hoc** (quy ước, mong manh), **stack confinement** (local var, tự động mạnh nhất), **ThreadLocal** (mỗi thread 1 bản)
+  - Pattern kinh điển con bắn cá: **game loop thread + hàng đợi cầu nối** (`pendingPushAll` ConcurrentLinkedQueue handler push, game loop poll) → mọi game state mutate trên 1 thread → confined = mô hình Node.js event loop
+  - `worldMap` ConcurrentHashMap vì cross-thread; `requestCount` HashMap an toàn vì confined
+  - `BaiB1_DateFormatDemo.java`: `SimpleDateFormat` không thread-safe → dùng `ThreadLocal<SimpleDateFormat>`
 
-### 🎯 Sắp học tiếp
-- ⏭️ **A.2** (KẾ TIẾP): `Set` family + `equals`/`hashCode` + `Comparable`/`Comparator` — `HashSet`, `LinkedHashSet`, `TreeSet`. Demo: thiếu `hashCode` override → bug trùng lặp ngầm trong HashSet.
-- **A.3**: `Map` family — `HashMap` mổ bụng (bucket array 16, hash function, collision linked list, Java 8+ treeify khi >8, load factor 0.75, resize 2x rehash), `LinkedHashMap` (LRU cache), `TreeMap`. Demo race `HashMap.put` → infinite loop Java 7 / data corruption Java 8+.
+### 🎯 Kế tiếp
+- **Phase 5 (vá lỗ hổng)**: Object Monitor, wait/notify/notifyAll, Reentrancy — chưa học, cần trước khi qua Phase 6.
+- **Phase 6**: Explicit Lock — `ReentrantLock`, `tryLock`, `ReadWriteLock`, `StampedLock`, `Condition`.
+- **Phase 12+**: Executor/Thread Pool, Semaphore/CountDownLatch/CyclicBarrier, BlockingQueue, CompletableFuture, Virtual Threads (JDK 21, học cuối cùng — cần cài JDK 21 riêng, project hiện JDK 11).
 
-→ Khi user bảo "A.2" / "tiếp" → bắt đầu A.2.
-→ Sau A.3 → quay lại Bài 9 ReentrantLock.
-→ User CHƯA chạy file A.1.2 và A.1.3+4 trước khi compact (đã viết file, sẽ chạy sau hoặc bỏ qua).
+## Lịch sử quan trọng (bối cảnh, không phải nội dung học)
+
+- **2026-06-12 — FULL RESTART**: user quyết định học lại từ đầu (đã học hết nhưng quên). Đi tuần tự lại, mỗi bài re-explain + soi vào con bắn cá `fishshooting-extension-4` (`BanCaServer.java` làm ví dụ thực tế xuyên suốt). File code cũ giữ nguyên, chỉ re-explain + chạy lại.
+- **Đảo thứ tự Set/Map** (2026-06): học Map trước Set vì HashSet = HashMap bỏ value, học HashMap trước thì Set gần như miễn phí.
+- **2026-06-12**: thêm Virtual Threads vào roadmap, dời xuống học cuối cùng — kế hoạch user: xong toàn bộ Phase → học SFS2X cơ bản → đọc lại game server → rồi mới quay lại Virtual Threads.
+- **2026-07-31**: chuyển chuẩn roadmap từ `JAVA_CONCURRENCY_ROADMAP.md` (15 Bài, đã xóa) sang `A.RoadMap.md` (19 Phase chi tiết hơn). Đã bù phần Collections Foundation (Phase 9B) vào A.RoadMap vì roadmap cũ có mà bản mới thiếu. Cấu trúc file chia lại theo folder từng Phase.
 
 ## Phong cách giải thích đã thống nhất với user
 
 - **Đi từ ví dụ đời thường TRƯỚC** rồi mới vào syntax (tủ lạnh, ATM, đầu bếp, từ điển...)
-- **KHÔNG dump nhiều khái niệm 1 lần** — user đã phản ứng "chết cơm" khi tui phang "hộc tủ" sớm
+- **KHÔNG dump nhiều khái niệm 1 lần** — user đã phản ứng "chết cơm" khi bị phang khái niệm sớm quá
 - **Liên hệ Node.js/JS** khi có thể (Promise ↔ CompletableFuture, callback ↔ Runnable, await ↔ join)
 - Sau khi giải thích → **chạy code** → **đọc output cùng user** → giải thích quan sát
 - Cuối mỗi bài có **bảng tóm tắt** + **thử nghiệm gợi ý** để user tự nghịch
 - User là fresher từ Node.js, **chưa bao giờ multi-thread** — luôn nhắc Node.js single-thread vs Java multi-thread khi có dịp
+- User hay **tự suy luận trước rồi hỏi xác nhận** — cứ xác nhận + tinh chỉnh, đừng giảng đè. User đào rất sâu (hỏi tới gốc CAS, ABA, cache vs register...). Tinh thần "học kỹ không học nhanh".

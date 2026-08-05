@@ -55,21 +55,16 @@ Distributed concurrency chỉ là 1 mảnh của system design. Các chủ đề
 
 ---
 
-## 3. Java Concurrency nâng cao (sau khi xong khóa hiện tại)
+## 3. Ngoài scope A.RoadMap.md — chỉ còn Reactive Programming
 
-Các topic Java concurrency **chính thống** nhưng ngoài 15 bài hiện tại:
-- **Java Memory Model (JMM) chính thức**: happens-before chi tiết, reordering, fences
-- **`StampedLock`** — biến thể `ReentrantReadWriteLock` với optimistic read
-- **`Phaser`, `CountDownLatch`, `CyclicBarrier`, `Semaphore`** — synchronizer cấp cao
-- **Fork/Join Framework + parallel stream** — chia task đệ quy
-- **`ThreadLocal`** — biến riêng từng thread (dùng trong Spring để giữ context request)
-- **Virtual Threads (Project Loom, Java 21+)** — thread cực nhẹ, viết code blocking nhưng scale như async. Đổi cuộc chơi.
-- **Reactive Programming**: Project Reactor, RxJava — pattern khác hẳn, push-based stream
+> StampedLock, Phaser, CountDownLatch, CyclicBarrier, Semaphore, ThreadLocal, Virtual Threads, Fork/Join giờ đã có trong `A.RoadMap.md` (Phase 6, 11, 12, 14, 16) — không liệt kê lại ở đây nữa.
+
+- **Reactive Programming**: Project Reactor, RxJava — pattern khác hẳn, push-based stream. Không có trong A.RoadMap, học riêng khi cần (Spring WebFlux).
 
 ---
 
 ## Cách dùng file này
 
-- Khi đang học khóa concurrency mà **lỡ chạm** vào topic nào ở đây → biết là ngoài scope, KHÔNG đào sâu trong khóa hiện tại.
-- Học xong khóa concurrency → mở file này, chọn chủ đề phù hợp để học tiếp.
+- File này giờ CHỈ còn 2 mảng thật sự **ngoài** `A.RoadMap.md`: Distributed Concurrency (mục 1) và System Design (mục 2). Mọi thứ Java concurrency thuần đã nằm trong A.RoadMap.
+- Học xong `A.RoadMap.md` → mở file này để học tiếp phần scale-out (nhiều instance, nhiều máy).
 - Khi nhận ra topic mới đáng ghi → bổ sung vào đây để khỏi quên.
