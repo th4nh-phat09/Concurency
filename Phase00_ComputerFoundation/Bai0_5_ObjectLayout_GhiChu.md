@@ -2,7 +2,7 @@
 
 > Mở rộng sâu của [0.4 JVM Memory](Bai0_4_JVMMemory_GhiChu.md) — soi cụ thể object trên Heap chứa gì, reference là gì, và cơ chế pass-by-value. Chat-only, không có file Java demo. Quên thì đọc lại.
 >
-> Liên quan: [Bai0_4_JVMMemory_GhiChu.md](Bai0_4_JVMMemory_GhiChu.md) (Heap/Stack/Metaspace), `Phase05_Synchronization/Bai3_Synchronized.java` (monitor nằm trong header), `Phase03_SharedMemory/Bai4_SharedState.java` + `Phase09_LockFreeProgramming` (bug autoboxing).
+> Liên quan: [Bai0_4_JVMMemory_GhiChu.md](Bai0_4_JVMMemory_GhiChu.md) (Heap/Stack/Metaspace), `Phase05_Synchronization/Bai3_Synchronized.java` (monitor nằm trong header), `Phase03_SharedMemory/Bai1_SharedState.java` + `Phase09_LockFreeProgramming` (bug autoboxing).
 
 ---
 

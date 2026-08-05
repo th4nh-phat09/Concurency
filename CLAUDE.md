@@ -81,12 +81,20 @@ java Bai3_Synchronized         # chay (KHONG co duoi .java)
   - `Bai1b_StartVsRun.java`: demo riêng phân biệt `.start()` vs `.run()` bằng cách in tên thread chạy task.
 
 ### ✅ Phase 3: Shared Memory — HOÀN THÀNH
-- **Shared State & Critical Section** — `Phase03_SharedMemory/Bai4_SharedState.java`
+- **Bài 1 — Shared State** — `Phase03_SharedMemory/Bai1_SharedState.java`
   - Stack (riêng từng thread, local var) vs Heap (chung, static/instance field, object `new`)
   - Local var → an toàn 100%, không cần lock. Static/instance field → shared, cần đồng bộ
   - Static field = 1 cái duy nhất / class. Instance field = 1 cái / object (race nếu nhiều thread cùng giữ 1 ref)
   - User tự thử fix bằng `synchronized(sharedCounter)` → bug **autoboxing primitive** (lock object thay đổi mỗi lần). Phải dùng `static final Object lock = new Object()` riêng.
   - Insight benchmark: bản synchronized chạy NHANH hơn bản local var → bẫy benchmark vì JIT warmup + thread creation overhead (1000 thread) dominates. Lock chậm hay không phụ thuộc CONTENTION, không phải bản chất `synchronized`.
+- **Bài 2 — Mutable vs Immutable Object** — `Phase03_SharedMemory/Bai2_Mutable_vs_Immutable.java`
+  - Mutable object (field sửa được sau khi tạo) + shared + nhiều thread cùng sửa → race, mất update
+  - Immutable object (field `final`, không setter) + shared + nhiều thread cùng đọc → KHÔNG BAO GIỜ race
+  - `final` trên reference object chỉ khóa reference, KHÔNG khóa nội dung bên trong (vd `final List` vẫn `.add()` được)
+- **Bài 3 — Critical Section** — `Phase03_SharedMemory/Bai3_CriticalSection.java`
+  - Critical Section = đoạn code DUY NHẤT đụng shared mutable state, chỉ đoạn đó cần khóa
+  - Khóa cả method (kể cả phần không liên quan) chậm hơn ~15 lần so với khóa đúng critical section (đo thực tế: 294ms vs 19ms)
+  - Nguyên tắc: khóa càng nhỏ càng tốt, nhưng phải khóa ĐỦ (thiếu 1 dòng đụng shared state vẫn còn race)
 
 ### ✅ Phase 4: Concurrency Problems — HOÀN THÀNH
 - **Race Condition** — `Phase04_ConcurrencyProblems/Bai2_RaceCondition.java`

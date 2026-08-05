@@ -1,5 +1,5 @@
 /*
- * Bai 4: Shared State & Critical Section
+ * Bai 1: Shared State & Critical Section
  *
  * Cau hoi: Cai gi THUC SU can khoa, cai gi KHONG can?
  *
@@ -16,7 +16,7 @@
  *   - Phien ban 1: dung local var  -> 1000 thread van DUNG, KHONG can synchronized
  *   - Phien ban 2: dung static field -> 1000 thread BUG ngay
  */
-public class Bai4_SharedState {
+public class Bai1_SharedState {
 
     // BIEN SHARED tren HEAP - moi thread deu thay
     static int sharedCounter = 0;
