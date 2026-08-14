@@ -1,5 +1,5 @@
 /*
- * Bai 2: Race Condition - Bug kinh dien
+ * Bai 4.1: Race Condition - Bug kinh dien
  *
  * Cau hoi: Chuyen gi xay ra khi 2 thread cung sua 1 bien?
  *
@@ -18,7 +18,7 @@
  * Chay thi nghiem 5 lan lien tiep -> thay ket qua KHAC NHAU moi lan
  * -> chung minh race condition la non-deterministic.
  */
-public class Bai2_RaceCondition {
+public class Bai4_1_RaceCondition {
 
     // shared resource 
     // `static` de 2 thread cung truy cap duoc, khong can object

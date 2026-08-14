@@ -1,5 +1,5 @@
 /*
- * Bai 3: synchronized - Cach fix race condition don gian nhat
+ * Bai 5.1: synchronized - Cach fix race condition don gian nhat
  *
  * Cau hoi: Lam sao ngan 2 thread chen vao nhau khi cung sua 1 bien?
  *
@@ -13,7 +13,7 @@
  *   - Cach 1: KHONG synchronized (race condition, sai nhung nhanh)
  *   - Cach 2: CO synchronized (dung nhung cham hon)
  */
-public class Bai3_Synchronized {
+public class Bai5_1_Synchronized {
 
     static int balance;
     static final int SO_LAN_TANG = 1_000_000;
