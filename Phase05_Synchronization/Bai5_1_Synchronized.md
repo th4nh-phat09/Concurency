@@ -1,8 +1,10 @@
-# Bài 3 — `synchronized`: Ghi chú bản chất + các bẫy hay dính
+# Bài 5.1 — `synchronized`: Ghi chú bản chất + các bẫy hay dính
 
+>Nhớ câu này là chuẩn nhất:
+>synchronized(acc) chỉ chặn những code khác cũng đang muốn lấy chính monitor acc. Nó không khóa toàn bộ object acc.
 > File này gom toàn bộ câu hỏi "đào tới gốc" mình hỏi trước khi vào Bài 3, cùng các trường hợp dùng SAI để rút kinh nghiệm. Quên thì đọc lại file này.
 >
-> Liên quan: [Bai3_Synchronized.java](Bai3_Synchronized.java), [CAC_BIEN_SHARED_MEMORY.md](CAC_BIEN_SHARED_MEMORY.md), Bài 2 (Race Condition), Bài 4 (bug autoboxing), Bài 5 (Deadlock).
+> Liên quan: [Bai5_1_Synchronized.java](Bai5_1_Synchronized.java), [CAC_BIEN_SHARED_MEMORY.md](CAC_BIEN_SHARED_MEMORY.md), Phase 4 (Race Condition), bug autoboxing ở Shared Memory, Deadlock ở Phase 7.
 
 ---
 
@@ -45,34 +47,592 @@
 
 ---
 
-## 4. Khóa `this` vs `private final Object lock`
+# 4. Khóa `this` vs `private final Object lock`
 
-### Khóa object luôn được (nếu nó là object đứng yên)
+Khi dùng `synchronized`, Java cần một **object làm ổ khóa (lock/monitor)**.
+
+Có 2 cách thường gặp:
+
+```java
+synchronized (this) {
+    // ...
+}
+```
+
+hoặc:
+
+```java
+private final Object lock = new Object();
+
+synchronized (lock) {
+    // ...
+}
+```
+
+---
+
+## 4.1. `synchronized` method = khóa `this`
+
+Ví dụ:
+
 ```java
 class Counter {
     private int count = 0;
-    public synchronized void inc() { count++; }   // khoa = this, viet tat cua synchronized(this)
-}
-```
-- `synchronized` method = tự động khóa lên `this`. Gọn, dùng tốt cho demo/code nhỏ/private.
 
-### Vì sao đôi khi cần ổ khóa riêng `private final Object lock`
-Khóa `this` (public) ⇒ **ổ khóa của mình thành tài sản công cộng**, ai cầm object cũng mượn được ⇒ 2 rủi ro:
-
-1. **Block oan**: người ngoài `synchronized(acc){ sleep(10000); }` → giữ ổ khóa 10s dù không đụng data → mọi synchronized method của acc bị treo 10s.
-2. **Deadlock**: người ngoài khóa `acc` + 1 object khác theo thứ tự ngược với code của mình → kẹt 2 chiều (Bài 5).
-
-**Fix**: dùng `private final Object lock = new Object();` → người ngoài không với tới ổ khóa.
-
-```java
-class TaiKhoan {
-    private int balance;
-    private final Object lock = new Object();   // o khoa rieng, giau kin
-    public void napTien(int x) {
-        synchronized (lock) { balance += x; }
+    public synchronized void inc() {
+        count++;
     }
 }
 ```
+
+Viết đầy đủ tương đương:
+
+```java
+class Counter {
+    private int count = 0;
+
+    public void inc() {
+        synchronized (this) {
+            count++;
+        }
+    }
+}
+```
+
+Tức là:
+
+```text
+synchronized method
+        ↓
+synchronized (this)
+        ↓
+Khóa chính object hiện tại
+```
+
+Ví dụ:
+
+```java
+Counter counter = new Counter();
+```
+
+thì:
+
+```text
+counter
+  ↓
+┌─────────────────┐
+│ Counter object  │
+│                 │
+│ count = 10      │
+│                 │
+│ 🔒 this         │
+└─────────────────┘
+```
+
+### Khi nào cách này ổn?
+
+Code nhỏ, class đơn giản, và object không bị code bên ngoài dùng làm lock thì:
+
+```java
+public synchronized void inc() {
+    count++;
+}
+```
+
+rất tiện và dễ đọc.
+
+**Không phải `synchronized(this)` là sai.**
+
+---
+
+# 4.2. Vấn đề khi khóa `this`
+
+Vấn đề nằm ở chỗ:
+
+> `this` là object mà bên ngoài có thể cầm được.
+
+Ví dụ:
+
+```java
+class TaiKhoan {
+    private int balance = 1000;
+
+    public synchronized void napTien(int x) {
+        balance += x;
+    }
+
+    public synchronized void rutTien(int x) {
+        balance -= x;
+    }
+}
+```
+
+Hai method trên thực chất đều khóa:
+
+```java
+synchronized (this)
+```
+
+Tức là:
+
+```text
+TaiKhoan acc
+      │
+      ├── balance
+      │
+      └── 🔒 this
+```
+
+Bây giờ code bên ngoài cũng có thể khóa `acc`:
+
+```java
+TaiKhoan acc = new TaiKhoan();
+
+synchronized (acc) {
+    Thread.sleep(10000);
+}
+```
+
+Thread này đang giữ `acc` làm lock trong 10 giây.
+
+Trong lúc đó thread khác gọi:
+
+```java
+acc.napTien(100);
+```
+
+thì:
+
+```text
+Thread A                    Thread B
+
+synchronized(acc)
+      ↓
+   🔒 giữ lock
+      ↓
+   sleep 10s
+
+                            acc.napTien()
+                                  ↓
+                         synchronized(this)
+                                  ↓
+                              🔒 cần lock
+                                  ↓
+                              BLOCK ❌
+```
+
+Thread A thậm chí **không đụng tới `balance`**, nhưng Thread B vẫn bị block.
+
+Đây gọi là:
+
+> **Block oan** — code bên ngoài giữ lock của mình dù không liên quan đến logic của mình.
+
+---
+
+# 4.3. Dùng `private final Object lock`
+
+Thay vì lấy chính object `TaiKhoan` làm lock, ta tạo một object riêng:
+
+```java
+class TaiKhoan {
+    private int balance = 1000;
+
+    private final Object lock = new Object();
+
+    public void napTien(int x) {
+        synchronized (lock) {
+            balance += x;
+        }
+    }
+
+    public void rutTien(int x) {
+        synchronized (lock) {
+            balance -= x;
+        }
+    }
+}
+```
+
+Bây giờ object sẽ giống:
+
+```text
+TaiKhoan acc
+│
+├── balance = 1000
+│
+└── 🔒 lock
+```
+
+`lock` được khai báo:
+
+```java
+private final Object lock = new Object();
+```
+
+Nghĩa là:
+
+### `private`
+
+Code bên ngoài không thể lấy lock:
+
+```java
+acc.lock; // ❌ không truy cập được
+```
+
+### `final`
+
+Biến `lock` không thể trỏ sang object khác sau khi khởi tạo:
+
+```java
+lock = new Object(); // ❌
+```
+
+Điều này rất quan trọng vì ta muốn **một ổ khóa cố định** bảo vệ `balance`.
+
+---
+
+# 4.4. Lúc này bên ngoài không thể phá lock của mình
+
+Code bên ngoài có thể:
+
+```java
+TaiKhoan acc = new TaiKhoan();
+```
+
+nhưng không biết object nào là lock.
+
+Nó không thể làm:
+
+```java
+synchronized (acc.lock) {
+    // ❌ không truy cập được
+}
+```
+
+Trong khi bên trong class:
+
+```java
+synchronized (lock) {
+    balance += x;
+}
+```
+
+vẫn hoạt động bình thường.
+
+Ta đã tách:
+
+```text
+Object business
+      │
+      ├── balance
+      │
+      └── private lock 🔒
+             ↑
+             │
+       chỉ class biết
+```
+
+Đây chính là **encapsulation của lock**.
+
+---
+
+# 4.5. Vì sao `final` quan trọng?
+
+Giả sử không có `final`:
+
+```java
+private Object lock = new Object();
+```
+
+Sau đó có thể vô tình:
+
+```java
+lock = new Object();
+```
+
+Khi đó các thread có thể đang khóa object cũ, trong khi thread khác lại khóa object mới.
+
+Ví dụ:
+
+```text
+Thread A
+   ↓
+synchronized(lock cũ)
+   ↓
+🔒 lock cũ
+
+
+lock = lock mới
+
+
+Thread B
+   ↓
+synchronized(lock mới)
+   ↓
+🔒 lock mới
+```
+
+Hai thread tưởng đang dùng cùng lock nhưng thực tế:
+
+```text
+🔒 lock cũ    ≠    🔒 lock mới
+```
+
+→ mất tác dụng đồng bộ.
+
+Vì vậy thường viết:
+
+```java
+private final Object lock = new Object();
+```
+
+để lock **cố định suốt vòng đời object**.
+
+---
+
+# 4.6. Một ví dụ đầy đủ
+
+```java
+class TaiKhoan {
+
+    private int balance = 1000;
+
+    // Lock riêng để bảo vệ balance
+    private final Object lock = new Object();
+
+    public void napTien(int amount) {
+        synchronized (lock) {
+            balance += amount;
+        }
+    }
+
+    public void rutTien(int amount) {
+        synchronized (lock) {
+            if (balance >= amount) {
+                balance -= amount;
+            }
+        }
+    }
+
+    public int getBalance() {
+        synchronized (lock) {
+            return balance;
+        }
+    }
+}
+```
+
+Ở đây ta có:
+
+```text
+                    TaiKhoan
+                       │
+             ┌─────────┴─────────┐
+             │                   │
+          balance             private lock
+             │                   │
+       shared state          🔒 bảo vệ
+             │                   │
+             └──────────┬────────┘
+                        │
+                  synchronized
+```
+
+Ba method:
+
+```text
+napTien()
+rutTien()
+getBalance()
+```
+
+đều dùng **cùng một lock**.
+
+Vì vậy nếu:
+
+```text
+Thread A → napTien()
+Thread B → rutTien()
+Thread C → getBalance()
+```
+
+thì chúng phải tranh nhau cùng một lock:
+
+```text
+             🔒 lock
+                │
+       ┌────────┼────────┐
+       ↓        ↓        ↓
+      T1       T2       T3
+   napTien   rutTien  getBalance
+```
+
+Tại một thời điểm chỉ một thread được vào critical section.
+
+---
+
+# 4.7. Có thể có nhiều lock
+
+Khi class lớn hơn, ta thậm chí có thể chia lock:
+
+```java
+class UserManager {
+
+    private final Object balanceLock = new Object();
+    private final Object profileLock = new Object();
+
+    private int balance;
+    private String name;
+
+    public void updateBalance(int amount) {
+        synchronized (balanceLock) {
+            balance += amount;
+        }
+    }
+
+    public void updateName(String name) {
+        synchronized (profileLock) {
+            this.name = name;
+        }
+    }
+}
+```
+
+Lúc này:
+
+```text
+balance ──→ 🔒 balanceLock
+
+name    ──→ 🔒 profileLock
+```
+
+Hai operation không liên quan có thể chạy đồng thời:
+
+```text
+Thread A                    Thread B
+
+balanceLock                 profileLock
+     ↓                           ↓
+updateBalance()             updateName()
+     ↓                           ↓
+     chạy                      chạy
+```
+
+Đây là một ưu điểm lớn của việc **dùng lock riêng thay vì khóa cả `this`**.
+
+---
+
+# 4.8. Khi nào dùng cách nào?
+
+### `synchronized method`
+
+```java
+public synchronized void inc() {
+    count++;
+}
+```
+
+Dùng tốt khi:
+
+* Class đơn giản.
+* Critical section đơn giản.
+* Không cần nhiều loại lock.
+* Không lo code bên ngoài dùng object làm lock.
+
+Ưu điểm:
+
+```text
+Gọn
+Dễ đọc
+Dễ viết
+```
+
+---
+
+### `private final Object lock`
+
+```java
+private final Object lock = new Object();
+
+public void inc() {
+    synchronized (lock) {
+        count++;
+    }
+}
+```
+
+Dùng khi:
+
+* Muốn **ẩn lock khỏi bên ngoài**.
+* Muốn kiểm soát rõ data nào được bảo vệ bởi lock nào.
+* Class phức tạp hơn.
+* Có nhiều nhóm shared state.
+* Muốn tránh việc bên ngoài vô tình lock object của mình.
+
+---
+
+# 4.9. Chốt tư duy
+
+Đừng nhớ đơn giản rằng:
+
+> "`synchronized(this)` xấu, `private final Object lock` tốt."
+
+Mà hãy nhớ:
+
+```text
+synchronized(this)
+       ↓
+Dùng chính object làm lock
+       ↓
+Đơn giản nhưng object đó có thể bị bên ngoài
+dùng làm lock
+```
+
+Còn:
+
+```text
+private final Object lock
+       ↓
+Tạo lock riêng
+       ↓
+private → bên ngoài không lấy được
+final   → lock không bị đổi
+       ↓
+Class kiểm soát hoàn toàn lock
+```
+
+Và quan trọng nhất:
+
+> **Lock nên thuộc về logic mà nó bảo vệ.**
+
+Ví dụ:
+
+```java
+private int balance;
+
+private final Object balanceLock = new Object();
+```
+
+rồi:
+
+```java
+synchronized (balanceLock) {
+    balance += amount;
+}
+```
+
+Có thể đọc tư duy này thành:
+
+```text
+balance
+   ↓
+được bảo vệ bởi
+   ↓
+balanceLock
+```
+
+Đây là cách suy nghĩ quan trọng hơn việc chỉ nhớ cú pháp `synchronized`.
+
 
 ### ⭐ Insight quan trọng: vì sao private lock cứu được vụ "block oan"?
 - Sau khi đổi: `napTien()` khóa lên **`lock`**, còn người ngoài `synchronized(acc)` khóa lên **`acc`** → **HAI ổ khóa KHÁC NHAU**.

@@ -29,7 +29,7 @@ public class Bai4_1_RaceCondition {
 
     public static void main(String[] args) throws InterruptedException {
 
-        System.out.println("=== Bai 2: Race Condition ===");
+        System.out.println("=== Bai 4.1: Race Condition ===");
         System.out.println("Moi thread se chay balance++ " + SO_LAN_TANG + " lan");
         System.out.println("Ket qua DUNG phai la: " + (2 * SO_LAN_TANG));
         System.out.println();
@@ -57,8 +57,8 @@ public class Bai4_1_RaceCondition {
 
         System.out.println();
         System.out.println("=== Ket luan ===");
-        System.out.println("Khong lan nao ra dung " + (2 * SO_LAN_TANG));
-        System.out.println("Va moi lan ra ket qua KHAC NHAU -> non-deterministic");
+        System.out.println("Co lan co the ra dung, co lan sai -> test pass khong co nghia la code dung");
+        System.out.println("Ket qua phu thuoc vao timing cua thread -> non-deterministic");
         System.out.println("Day chinh la RACE CONDITION");
     }
 }

@@ -17,11 +17,19 @@ public class Bai5_1_Synchronized {
 
     static int balance;
     static final int SO_LAN_TANG = 1_000_000;
-    static final Object lock = new Object();
+
+    // Vi sao lock nhu the nay? 2 tu khoa, 2 ly do KHAC nhau:
+    //   static  -> "CAP": balance la static (1 cai/class) nen lock cung phai
+    //              static (1 cai/class) thi moi thread moi gianh CUNG 1 o khoa.
+    //              Lock non-static -> moi object 1 lock rieng -> khong chan nhau -> race.
+    //   private -> "TAM NHIN": giau lock, class khac KHONG cam duoc de khoa bay
+    //              vao viec khong lien quan balance (vd new Bai5_1() roi synchronized(lock)).
+    //   final   -> khong ai gan lai lock = new Object() giua chung (doi o khoa = het chan).
+    private static final Object lock = new Object();
 
     public static void main(String[] args) throws InterruptedException {
 
-        System.out.println("=== Bai 3: synchronized ===");
+        System.out.println("=== Bai 5.1: synchronized ===");
         System.out.println("Moi thread chay balance++ " + SO_LAN_TANG + " lan");
         System.out.println("Ket qua DUNG phai la: " + (2 * SO_LAN_TANG));
         System.out.println();
