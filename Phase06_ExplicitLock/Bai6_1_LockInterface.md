@@ -39,14 +39,33 @@ Lock    lock = new ReentrantLock();         // interface = ReentrantLock
 
 ---
 
+## Mô hình 3 bước của MỌI explicit lock (thuộc lòng)
+
+```
+① ACQUIRE
+   lock.lock()
+       ↓
+② CRITICAL SECTION
+   try { ... }
+       ↓
+③ RELEASE
+   finally { unlock() }
+```
+
+Ba bước này KHÔNG đổi cho mọi kiểu lock ở Phase 6 (ReentrantLock, ReadWriteLock,
+StampedLock). Chỉ khác ở bước ① (cách acquire: `lock()`, `tryLock()`,
+`readLock().lock()`...). Nhớ khung này thì học các bài sau chỉ là thay bước ①.
+
+---
+
 ## Kỷ luật SỐNG CÒN: unlock() trong finally
 
 ```java
-lock.lock();
+lock.lock();          // ① ACQUIRE
 try {
-    // critical section
+    // ② CRITICAL SECTION
 } finally {
-    lock.unlock();   // BAT BUOC o day
+    lock.unlock();   // ③ RELEASE — BAT BUOC o day
 }
 ```
 

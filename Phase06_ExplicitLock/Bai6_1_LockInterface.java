@@ -42,15 +42,23 @@ public class Bai6_1_LockInterface {
         for (int lan = 1; lan <= 3; lan++) {
             balance = 0;
 
+            // MO HINH 3 BUOC CUA MOI EXPLICIT LOCK (thuoc long):
+            //   (1) ACQUIRE          -> lock.lock()          : bam khoa, gianh quyen vao
+            //          |
+            //          v
+            //   (2) CRITICAL SECTION -> try { ... }          : vung code chi 1 thread duoc vao
+            //          |
+            //          v
+            //   (3) RELEASE          -> finally { unlock() }  : LUON nha, du co loi hay khong
             Runnable task = () -> {
                 for (int i = 0; i < SO_LAN_TANG; i++) {
-                    lock.lock();          // <- BAM khoa bang tay (giong buoc vao synchronized)
+                    lock.lock();          // (1) ACQUIRE: bam khoa bang tay (giong buoc vao synchronized)
                     try {
-                        balance++;        // critical section: chi 1 thread vao duoc
+                        balance++;        // (2) CRITICAL SECTION: chi 1 thread vao duoc
                     } finally {
-                        lock.unlock();    // <- BAT BUOC nha trong finally. Du balance++ co nem loi van nha.
+                        lock.unlock();    // (3) RELEASE: BAT BUOC nha trong finally. Du balance++ nem loi van nha.
                     }
-                    // Neu quen unlock() -> lan sau lock.lock() cua chinh thread khac se ket mai mai.
+                    // Neu quen unlock() -> lan sau lock.lock() cua thread khac se ket mai mai.
                 }
             };
 
